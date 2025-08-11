@@ -38,6 +38,10 @@ def merge_excel_columns(input_path, output_path):
             
             # 将新行写入目标工作表
             dest_ws.append(new_row)
+        
+        # 将第一行第一列改为“问题”，第一行第二列改为“答案”
+        dest_ws.cell(row=1, column=1, value="问题")
+        dest_ws.cell(row=1, column=2, value="答案")
 
         # 保存新的工作簿
         dest_wb.save(output_path)
@@ -51,8 +55,19 @@ def merge_excel_columns(input_path, output_path):
         sys.exit(1)
 
 def main():
-    """主函数，直接处理指定的文件。"""
-    input_path = r'd:\source\owonai\pdf_2_excel\FDS4000&3000 系列用户手册_V1.0.6(2024.03.18)_20250728_071214.xlsx'
+    """主函数，用于解析命令行参数并调用合并函数。"""
+    parser = argparse.ArgumentParser(
+        description="将 Excel (.xlsx) 文件的前五列合并为一列，并保存到新文件中。",
+        epilog="示例: python merge_xlsx.py \"C:\\Path\\To\\Your File.xlsx\""
+    )
+    parser.add_argument(
+        "input_file",
+        type=str,
+        help="输入的 Excel 文件路径 (.xlsx)。"
+    )
+    args = parser.parse_args()
+    
+    input_path = args.input_file
     
     if not input_path.lower().endswith('.xlsx'):
         print("错误：仅支持 .xlsx 文件。", file=sys.stderr)
@@ -65,7 +80,7 @@ def main():
     # 构建输出文件名
     base_name = os.path.basename(input_path)
     file_name_without_ext, ext = os.path.splitext(base_name)
-    output_filename = f"{file_name_without_ext}_merged{ext}"
+    output_filename = f"{file_name_without_ext}_qa{ext}"
     output_path = os.path.join(os.path.dirname(input_path), output_filename)
 
     merge_excel_columns(input_path, output_path)
